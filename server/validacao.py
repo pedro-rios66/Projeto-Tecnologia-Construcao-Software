@@ -41,6 +41,24 @@ def validar_treino(corpo):
     return {"nome": nome, "descricao": descricao.strip(), "dias": sorted(set(dias))}
 
 
+LIMITE_EXERCICIOS_NO_CADASTRO = 50
+
+
+def validar_exercicios_iniciais(corpo):
+    """Lista opcional de nomes de exercícios enviada junto com o treino novo.
+
+    Devolve os nomes sem espaços nas pontas e sem repetição, na ordem em que vieram.
+    """
+    nomes = corpo.get("exercicios", [])
+    if not isinstance(nomes, list):
+        raise ErroApi(400, "Os exercícios devem ser uma lista de nomes.")
+    if len(nomes) > LIMITE_EXERCICIOS_NO_CADASTRO:
+        raise ErroApi(400, f"Envie no máximo {LIMITE_EXERCICIOS_NO_CADASTRO} exercícios por vez.")
+    if any(not isinstance(nome, str) or not nome.strip() for nome in nomes):
+        raise ErroApi(400, "O nome do exercício não pode estar vazio.")
+    return list(dict.fromkeys(nome.strip() for nome in nomes))
+
+
 def validar_exercicio(corpo):
     return {"nome": exigir_texto(corpo, "nome", "O nome do exercício não pode estar vazio.")}
 

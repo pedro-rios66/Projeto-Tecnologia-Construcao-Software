@@ -1,5 +1,5 @@
-// Único módulo que conhece URLs e HTTP. Não toca no DOM e não engole erros:
-// quem chama decide o que mostrar.
+// Único módulo que conhece URLs e HTTP. Não conhece o React e não engole erros:
+// quem chama decide o que mostrar. Quem chama é só o estado global (estado/TreinosContext.jsx).
 
 const TEMPO_LIMITE_MS = 8000;
 
@@ -15,6 +15,7 @@ async function requisitar(caminho, metodo = "GET", dados) {
       signal: controlador.signal,
     });
 
+    if (resposta.status === 204) return null; // exclusão: sucesso sem corpo
     if (resposta.ok) return await resposta.json();
 
     const corpo = await resposta.json().catch(() => null);
@@ -44,6 +45,8 @@ export const fetchWorkout = (idTreino) => requisitar(`/${idTreino}`);
 
 // Submissões: todas devolvem o treino criado ou atualizado.
 export const createWorkout = (dados) => requisitar("", "POST", dados);
+export const updateWorkout = (idTreino, dados) => requisitar(`/${idTreino}`, "PUT", dados);
+export const deleteWorkout = (idTreino) => requisitar(`/${idTreino}`, "DELETE");
 
 export const addExercise = (idTreino, dados) => requisitar(`/${idTreino}/exercises`, "POST", dados);
 export const removeExercise = (idTreino, idExercicio) =>

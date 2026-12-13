@@ -1,5 +1,5 @@
 // Funções puras de validação: recebem os valores dos campos e devolvem a mensagem
-// de erro ou null. O servidor repete as mesmas regras (server/server.py).
+// de erro ou null. O servidor repete as mesmas regras (server/validacao.py).
 
 const estaVazio = (texto) => !texto || texto.trim() === "";
 

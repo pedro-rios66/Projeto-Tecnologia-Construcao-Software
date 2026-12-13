@@ -11,6 +11,7 @@ from erros import ErroApi
 from validacao import (
     validar_cardio,
     validar_exercicio,
+    validar_exercicios_iniciais,
     validar_feita,
     validar_serie,
     validar_sessao,
@@ -30,7 +31,10 @@ def obter_treino(parametros, corpo):
 
 
 def criar_treino(parametros, corpo):
-    treino = repositorio.criar_treino(validar_treino(corpo))
+    # Os exercícios iniciais são opcionais e entram na mesma transação do treino.
+    dados = validar_treino(corpo)
+    dados["exercicios"] = validar_exercicios_iniciais(corpo)
+    treino = repositorio.criar_treino(dados)
     return 201, treino, {"Location": f"/api/workouts/{treino['id']}"}
 
 

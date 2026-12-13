@@ -90,6 +90,30 @@ test("POST /workouts cria o treino com 201 e Location", async () => {
   assert.deepEqual(salvo, treino);
 });
 
+test("POST /workouts aceita exercícios iniciais na mesma transação", async () => {
+  const resposta = await requisitar("POST", "/workouts", {
+    nome: "Peito",
+    dias: [0],
+    exercicios: ["Supino Reto", "  Crucifixo ", "Supino Reto"],
+  });
+  assert.equal(resposta.status, 201);
+  const treino = await corpoJson(resposta);
+  assert.deepEqual(treino.exercicios.map((e) => e.nome), ["Supino Reto", "Crucifixo"]);
+
+  const antes = await listarTreinos();
+  await esperarErro(
+    await requisitar("POST", "/workouts", { nome: "X", dias: [0], exercicios: ["Remada", ""] }),
+    400,
+    "O nome do exercício não pode estar vazio."
+  );
+  await esperarErro(
+    await requisitar("POST", "/workouts", { nome: "X", dias: [0], exercicios: "Remada" }),
+    400,
+    "Os exercícios devem ser uma lista de nomes."
+  );
+  assert.equal(await listarTreinos(), antes, "treino com exercício inválido não pode ser gravado");
+});
+
 test("PUT /workouts/{id} altera os dados e preserva os sub-recursos", async () => {
   const treino = await criarTreino();
   await requisitar("POST", `/workouts/${treino.id}/exercises`, { nome: "Remada" });

@@ -61,6 +61,10 @@ class TestRepositorio(unittest.TestCase):
         with self.assertRaisesRegex(NaoEncontrado, "Treino não encontrado."):
             repositorio.obter_treino(criado["id"])
 
+    def test_criar_treino_com_exercicios_iniciais(self):
+        criado = repositorio.criar_treino({**TREINO, "exercicios": ["Agachamento", "Leg Press"]})
+        self.assertEqual([e["nome"] for e in criado["exercicios"]], ["Agachamento", "Leg Press"])
+
     def test_numero_da_serie_acompanha_a_remocao(self):
         repositorio.remover_serie(1, 1, 2)
         series = repositorio.obter_treino(1)["exercicios"][0]["series"]

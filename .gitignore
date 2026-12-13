@@ -5,3 +5,4 @@ __pycache__/
 test-results/
 server/*.db
 server/*.db-journal
+frontend/dist/

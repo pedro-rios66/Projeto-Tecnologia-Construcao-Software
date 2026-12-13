@@ -1,4 +1,4 @@
-"""Servidor do GymLog: serve src/ e a API REST em /api (só biblioteca padrão).
+"""Servidor do GymLog: serve a interface compilada (frontend/dist) e a API REST em /api.
 
 Camadas, de fora para dentro:
   server.py       HTTP: leitura da requisição, erros e respostas JSON
@@ -31,7 +31,8 @@ mimetypes.add_type("application/json", ".json")
 mimetypes.add_type("image/svg+xml", ".svg")
 
 PASTA_SERVIDOR = Path(__file__).resolve().parent
-PASTA_SRC = PASTA_SERVIDOR.parent / "src"
+# A interface em React é compilada pelo Vite (npm run build) para esta pasta.
+PASTA_INTERFACE = PASTA_SERVIDOR.parent / "frontend" / "dist"
 PORTA = int(os.environ.get("PORT", 3000))
 ATRASO_SEGUNDOS = int(os.environ.get("MOCK_DELAY_MS", 600)) / 1000
 TAMANHO_MAXIMO_CORPO = 100_000  # bytes; nenhuma operação legítima chega perto disso
@@ -41,7 +42,7 @@ METODOS_COM_CORPO = ("POST", "PUT", "PATCH")
 
 class ManipuladorGymLog(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=PASTA_SRC, **kwargs)
+        super().__init__(*args, directory=PASTA_INTERFACE, **kwargs)
 
     def caminho(self):
         return urlsplit(self.path).path
@@ -132,6 +133,8 @@ class ManipuladorGymLog(SimpleHTTPRequestHandler):
 
 
 def main():
+    if not (PASTA_INTERFACE / "index.html").exists():
+        print("Aviso: a interface ainda não foi compilada. Rode 'npm install' e 'npm run build'.", flush=True)
     if banco.criar_banco():
         print(f"Banco criado em {banco.caminho}, com os dados de exemplo.", flush=True)
     # A fila padrão de conexões tem só 5 posições; no Windows, o excedente é recusado.

@@ -1,0 +1,1900 @@
+/* ==========================================================
+   GymLog — Estilos
+   Organização: tokens > base > estrutura > tipografia > botões > estados >
+   tela inicial > treino > exercício > tabelas > cardio > formulários > toast >
+   responsivo
+   ========================================================== */
+
+:root {
+  /* Superfícies (tema escuro) */
+  --cor-fundo: #0d0f14;
+  --cor-superficie: #161a21;
+  --cor-superficie-alt: #1e232c;
+  --cor-borda: #2a2f3a;
+  --cor-borda-clara: #3a4150;
+
+  /* Texto */
+  --cor-texto: #f2f4f8;
+  --cor-texto-discreto: #98a0b0;
+  --cor-texto-apagado: #5c6474;
+
+  /* Acento (laranja -> âmbar): reservado para o que importa (hoje, ação principal, progresso) */
+  --cor-primaria: #ff5a3c;
+  --cor-primaria-2: #ff9d3c;
+  --gradiente-acento: linear-gradient(135deg, var(--cor-primaria), var(--cor-primaria-2));
+  --acento-suave: rgba(255, 108, 60, 0.14);
+
+  /* Cardio: acento próprio, para separar visualmente da musculação */
+  --cor-cardio: #35d6c3;   /* meta de tempo */
+  --cor-cardio-2: #7b8cff; /* meta de distância */
+  --cardio-suave: rgba(53, 214, 195, 0.12);
+
+  /* Feedback */
+  --cor-perigo: #ff7a7a;
+  --cor-perigo-fundo: rgba(255, 107, 107, 0.12);
+  --cor-sucesso: #4ad991;
+
+  /* Escala de espaçamento (múltiplos de 4px) */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 24px;
+  --espaco-6: 32px;
+  --espaco-7: 48px;
+
+  --raio-pequeno: 10px;
+  --raio-medio: 14px;
+  --raio-grande: 20px;
+  --raio-pilula: 999px;
+
+  --sombra-cartao: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 12px 32px -22px rgba(0, 0, 0, 0.9);
+  --sombra-flutuante: 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+  --sombra-acento: 0 10px 24px -12px rgba(255, 108, 60, 0.85);
+
+  --transicao: 160ms ease;
+  --largura-conteudo: 760px;
+  --fonte-principal: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* "hidden" sempre esconde, mesmo em componentes que declaram o próprio display. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--fonte-principal);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  /* Brilho sutil de acento no canto superior, fixo ao rolar. */
+  background-image:
+    radial-gradient(720px 380px at 100% -10%, rgba(255, 108, 60, 0.1), transparent 60%),
+    radial-gradient(520px 320px at -10% 0%, rgba(255, 157, 60, 0.05), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(255, 108, 60, 0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-borda-clara) transparent;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Estrutura: barra, conteúdo e rodapé ---------- */
+
+#raiz {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.barra-app {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(13, 15, 20, 0.78);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid rgba(42, 47, 58, 0.7);
+}
+
+.barra-app__interno {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-3) var(--espaco-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marca__simbolo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--raio-pequeno);
+  background-image: var(--gradiente-acento);
+  box-shadow: var(--sombra-acento);
+}
+
+.marca__icone {
+  width: 20px;
+  height: 20px;
+  color: #fff;
+}
+
+.marca__nome {
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.barra-app__lema {
+  font-size: 0.8rem;
+  color: var(--cor-texto-discreto);
+}
+
+.principal-app {
+  flex: 1;
+  width: 100%;
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-7);
+}
+
+.rodape-app {
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--cor-texto-apagado);
+}
+
+/* Cada tela é uma coluna: o espaço entre as partes vem do gap, não de margens soltas. */
+.tela,
+#conteudo-treino {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.tela {
+  animation: aparecer 0.28s ease both;
+}
+
+#estado-treino:empty,
+.progresso-sessoes:empty {
+  display: none;
+}
+
+/* ---------- Tipografia ---------- */
+
+.cabecalho-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cabecalho-pagina--com-acoes {
+  gap: var(--espaco-4);
+}
+
+.sobretitulo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cor-texto-discreto);
+}
+
+.titulo-pagina {
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.discreto {
+  color: var(--cor-texto-discreto);
+}
+
+.etiqueta-dia {
+  display: inline-flex;
+  margin-bottom: var(--espaco-2);
+  padding: 4px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--acento-suave);
+  color: var(--cor-primaria-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.etiqueta-dia--cardio {
+  background: var(--cardio-suave);
+  color: var(--cor-cardio);
+}
+
+.secao__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+  margin-bottom: calc(var(--espaco-2) * -1); /* aproxima o título do conteúdo da seção */
+}
+
+.secao__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.secao__contagem {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-alt);
+  border: 1px solid var(--cor-borda);
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--cor-texto-discreto);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Botões ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: 44px; /* alvo de toque confortável no celular */
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--transicao), border-color var(--transicao),
+    color var(--transicao), filter var(--transicao), transform var(--transicao);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn__icone {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.btn--pequeno {
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: var(--raio-pequeno);
+  font-size: 0.85rem;
+}
+
+.btn--primario {
+  background-image: var(--gradiente-acento);
+  color: #fff;
+  box-shadow: var(--sombra-acento);
+}
+
+.btn--primario:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.btn--secundario {
+  background: var(--cor-superficie-alt);
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.btn--secundario:hover:not(:disabled) {
+  background: #252b35;
+  border-color: var(--cor-borda-clara);
+}
+
+.btn--perigo {
+  background: transparent;
+  border-color: rgba(255, 122, 122, 0.35);
+  color: var(--cor-perigo);
+}
+
+.btn--perigo:hover:not(:disabled) {
+  background: var(--cor-perigo-fundo);
+  border-color: var(--cor-perigo);
+}
+
+/* Botão só de ícone, usado nas ações de remover. */
+.btn--icone {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-color: var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-texto-discreto);
+}
+
+.btn--icone:hover:not(:disabled) {
+  background: var(--cor-perigo-fundo);
+  border-color: rgba(255, 122, 122, 0.5);
+  color: var(--cor-perigo);
+}
+
+.btn-voltar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0 0 calc(var(--espaco-3) * -1) -8px;
+  padding: 6px 12px 6px 8px;
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--cor-texto-discreto);
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color var(--transicao), color var(--transicao);
+}
+
+.btn-voltar:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.btn-voltar__icone {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Convite para criar algo que ainda não existe (ex.: o cardio do treino). */
+.botao-tracejado {
+  width: 100%;
+  min-height: 56px;
+  border: 1px dashed var(--cor-borda-clara);
+  border-radius: var(--raio-medio);
+  background: transparent;
+  color: var(--cor-texto-discreto);
+  font-weight: 650;
+  transition: border-color var(--transicao), color var(--transicao), background-color var(--transicao);
+}
+
+.botao-tracejado:hover {
+  border-color: var(--cor-cardio);
+  background: var(--cardio-suave);
+  color: var(--cor-cardio);
+}
+
+.acoes-cabecalho {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.acoes-cabecalho .btn {
+  flex: 1;
+}
+
+.acoes-tela {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.acoes-tela .btn {
+  flex: 1 1 160px;
+}
+
+/* ---------- Estados: carregando, vazio e erro ---------- */
+
+.carregando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-7) var(--espaco-4);
+  color: var(--cor-texto-discreto);
+}
+
+.carregando__spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--cor-borda-clara);
+  border-top-color: var(--cor-primaria);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+.carregando__texto {
+  font-size: 0.9rem;
+}
+
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px var(--espaco-5);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--cor-texto-discreto);
+  text-align: center;
+}
+
+.estado-vazio--compacto {
+  padding: var(--espaco-5) var(--espaco-4);
+  border: none;
+  background: none;
+}
+
+.estado-vazio__icone {
+  width: 52px;
+  height: 52px;
+  padding: 13px;
+  border-radius: 16px;
+  background: var(--acento-suave);
+  color: var(--cor-primaria);
+}
+
+.estado-vazio__texto {
+  font-size: 0.92rem;
+}
+
+.estado-vazio .btn {
+  margin-top: 6px;
+}
+
+.estado-vazio--erro {
+  border-color: rgba(255, 122, 122, 0.3);
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo);
+}
+
+.estado-vazio--erro .estado-vazio__icone {
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo);
+}
+
+/* ---------- Tela inicial: destaque de hoje ---------- */
+
+.hoje {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: 22px;
+  border: 1px solid rgba(255, 108, 60, 0.32);
+  border-radius: var(--raio-grande);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 108, 60, 0.2), transparent 55%),
+    linear-gradient(180deg, #1b1f27, var(--cor-superficie));
+  box-shadow: 0 24px 50px -32px rgba(255, 90, 60, 0.6);
+}
+
+.hoje--descanso {
+  border-color: var(--cor-borda);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(123, 140, 255, 0.14), transparent 55%),
+    linear-gradient(180deg, #1a1e26, var(--cor-superficie));
+  box-shadow: var(--sombra-cartao);
+}
+
+.hoje__rotulo {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-primaria-2);
+}
+
+.hoje--descanso .hoje__rotulo {
+  color: var(--cor-cardio-2);
+}
+
+.hoje__treino {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.hoje__treino + .hoje__treino {
+  padding-top: var(--espaco-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hoje__nome {
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.hoje__descricao {
+  margin-top: var(--espaco-1);
+  color: var(--cor-texto-discreto);
+}
+
+.hoje__numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hoje__numeros li {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.82rem;
+  color: var(--cor-texto-discreto);
+}
+
+.hoje__numeros strong {
+  font-weight: 700;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.hoje__numeros .hoje__cardio {
+  border-color: transparent;
+  background: var(--cardio-suave);
+  color: var(--cor-cardio);
+}
+
+.hoje__acao {
+  align-self: stretch;
+}
+
+.hoje__proximo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: var(--espaco-3) 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--cor-texto-discreto);
+  font-size: 0.9rem;
+  text-align: left;
+  transition: border-color var(--transicao), color var(--transicao);
+}
+
+.hoje__proximo strong {
+  color: var(--cor-texto);
+}
+
+.hoje__proximo:hover {
+  border-color: var(--cor-borda-clara);
+  color: var(--cor-texto);
+}
+
+.hoje__proximo-icone {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--cor-cardio-2);
+}
+
+.hoje__proximo-seta {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* ---------- Indicadores (números do treino) ---------- */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.indicador__rotulo {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cor-texto-discreto);
+}
+
+.indicador__valor {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Semana em linha do tempo ---------- */
+
+.semana {
+  display: flex;
+  flex-direction: column;
+}
+
+.dia {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.dia:last-child {
+  padding-bottom: 0;
+}
+
+/* Linha que liga um dia ao seguinte. */
+.dia::before {
+  content: "";
+  position: absolute;
+  left: 23.5px;
+  top: 60px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--cor-borda);
+}
+
+.dia:last-child::before {
+  display: none;
+}
+
+.dia__marcador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 52px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+}
+
+.dia__sigla {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-discreto);
+}
+
+.dia__data {
+  font-size: 1.05rem;
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dia--hoje .dia__marcador {
+  border-color: transparent;
+  background-image: var(--gradiente-acento);
+  box-shadow: var(--sombra-acento);
+}
+
+.dia--hoje .dia__sigla,
+.dia--hoje .dia__data {
+  color: #fff;
+}
+
+.dia--descanso .dia__marcador {
+  background: transparent;
+}
+
+.dia--descanso .dia__data {
+  color: var(--cor-texto-discreto);
+}
+
+.dia__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  min-width: 0;
+  padding-top: var(--espaco-1);
+}
+
+.dia__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.dia__nome {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.dia--descanso .dia__nome {
+  color: var(--cor-texto-discreto);
+}
+
+.dia__etiqueta-hoje {
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--acento-suave);
+  color: var(--cor-primaria-2);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Um treino e o cardio dele ficam juntos. */
+.dia__treino {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.descanso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 0.86rem;
+  color: var(--cor-texto-apagado);
+}
+
+.descanso__icone {
+  width: 16px;
+  height: 16px;
+}
+
+/* Cartão de treino: um <button>, então o cartão inteiro é clicável e navegável por teclado. */
+.treino {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  padding: 14px 14px 14px 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+  text-align: left;
+  transition: border-color var(--transicao), background-color var(--transicao), transform var(--transicao);
+}
+
+.treino::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-image: var(--gradiente-acento);
+}
+
+.treino:hover {
+  border-color: var(--cor-borda-clara);
+  background: #1a1f27;
+  transform: translateY(-1px);
+}
+
+.treino__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.treino__nome {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.treino__descricao {
+  overflow: hidden;
+  font-size: 0.84rem;
+  color: var(--cor-texto-discreto);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.treino__resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: var(--espaco-2);
+  font-size: 0.78rem;
+  color: var(--cor-texto-discreto);
+}
+
+.treino__resumo strong {
+  font-weight: 700;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.treino__seta,
+.cardio-dia__seta {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--cor-texto-apagado);
+  transition: transform var(--transicao), color var(--transicao);
+}
+
+.treino:hover .treino__seta,
+.cardio-dia:hover .cardio-dia__seta {
+  color: var(--cor-texto);
+  transform: translateX(2px);
+}
+
+/* Cartão de cardio: mesmo formato do treino, com o acento turquesa. */
+.cardio-dia {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  padding: var(--espaco-3) 14px;
+  border: 1px solid rgba(53, 214, 195, 0.18);
+  border-radius: var(--raio-medio);
+  background: var(--cardio-suave);
+  text-align: left;
+  transition: border-color var(--transicao);
+}
+
+.cardio-dia:hover {
+  border-color: rgba(53, 214, 195, 0.45);
+}
+
+.cardio-dia__icone-fundo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--raio-pequeno);
+  background: rgba(53, 214, 195, 0.16);
+}
+
+.cardio-dia__icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-cardio);
+}
+
+.cardio-dia__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.cardio-dia__topo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.cardio-dia__modalidade {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cor-cardio);
+}
+
+.cardio-dia__percentual {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardio-dia__meta {
+  font-size: 0.76rem;
+  color: var(--cor-texto-discreto);
+}
+
+.cardio-dia__barra {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cardio-dia__preenchido {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-cardio);
+  transition: width 0.4s ease;
+}
+
+/* ---------- Tela do treino: lista de exercícios ---------- */
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao__posicao {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-pequeno);
+  background: var(--acento-suave);
+  color: var(--cor-primaria-2);
+  font-size: 0.82rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartao__corpo {
+  flex: 1;
+  min-width: 0;
+}
+
+.cartao__titulo {
+  overflow: hidden;
+  font-size: 0.98rem;
+  font-weight: 680;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cartao__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: var(--cor-texto-discreto);
+}
+
+.cartao__meta strong {
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.cartao__acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+/* ---------- Tela do exercício ---------- */
+
+.painel-exercicio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 108, 60, 0.15), transparent 55%),
+    var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.destaque {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.destaque__icone-fundo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio-medio);
+  background-image: var(--gradiente-acento);
+  box-shadow: var(--sombra-acento);
+}
+
+.destaque__icone {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+
+.destaque__rotulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-discreto);
+}
+
+.destaque__valor {
+  color: var(--cor-texto-discreto);
+}
+
+.destaque__valor strong {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.progresso-series {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.progresso-series__texto,
+.progresso-sessoes {
+  font-size: 0.84rem;
+  color: var(--cor-texto-discreto);
+}
+
+.progresso-series__barra {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.progresso-series__preenchido {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-image: var(--gradiente-acento);
+  transition: width 0.4s ease;
+}
+
+/* ---------- Tabelas de séries e de sessões ---------- */
+
+/* Em tela muito estreita a tabela rola dentro do cartão, e não a página toda. */
+.tabela-rolavel {
+  overflow-x: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.tabela-series {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabela-series th {
+  padding: 10px var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie-alt);
+  color: var(--cor-texto-discreto);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabela-series td {
+  padding: 10px var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+
+.tabela-series tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabela-series tbody tr {
+  transition: background-color var(--transicao);
+}
+
+.tabela-series tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tabela-series [data-celula="numero"] {
+  font-weight: 650;
+  color: var(--cor-texto-discreto);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-series__valor {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-series__celula-check {
+  width: 52px;
+}
+
+.tabela-series__celula-acoes {
+  width: 56px;
+  text-align: right;
+}
+
+.tabela-series__linha--feita .tabela-series__valor,
+.tabela-series__linha--feita [data-celula="numero"] {
+  color: var(--cor-texto-apagado);
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Caixa de marcação própria, no lugar da nativa do navegador. */
+.tabela-series__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--cor-borda-clara);
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--transicao), border-color var(--transicao);
+}
+
+.tabela-series__checkbox::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--transicao);
+}
+
+.tabela-series__checkbox:hover {
+  border-color: var(--cor-texto-discreto);
+}
+
+.tabela-series__checkbox:checked {
+  border-color: transparent;
+  background-image: var(--gradiente-acento);
+}
+
+.tabela-series__checkbox:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.tabela-series--cardio .tabela-series__checkbox:checked {
+  background-image: none;
+  background-color: var(--cor-cardio);
+}
+
+.tabela-series__checkbox:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Cardio: anéis de meta ---------- */
+
+.metas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding: 22px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+/* Girado para o arco começar no topo do círculo. */
+.aneis {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.anel__trilha {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 10;
+}
+
+.anel__arco {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+[data-anel="tempo"] .anel__arco {
+  stroke: var(--cor-cardio);
+}
+
+[data-anel="distancia"] .anel__arco {
+  stroke: var(--cor-cardio-2);
+}
+
+.anel--oculto {
+  display: none;
+}
+
+.legenda-metas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-3) 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie-alt);
+}
+
+.meta__rotulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-discreto);
+}
+
+.meta__rotulo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-cardio);
+}
+
+.meta[data-meta="distancia"] .meta__rotulo::before {
+  background: var(--cor-cardio-2);
+}
+
+.meta__numeros {
+  font-size: 0.9rem;
+  color: var(--cor-texto-discreto);
+}
+
+.meta__numeros strong {
+  font-size: 1.35rem;
+  font-weight: 750;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta__restante {
+  font-size: 0.78rem;
+  color: var(--cor-texto-discreto);
+}
+
+.meta--concluida .meta__restante {
+  font-weight: 650;
+  color: var(--cor-sucesso);
+}
+
+/* ---------- Formulários ---------- */
+
+.wrapper-formulario,
+.tela > .formulario {
+  padding: 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.wrapper-formulario {
+  animation: aparecer 0.2s ease both;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-formulario label,
+.seletor-dias legend,
+.seletor-exercicios legend {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--cor-texto-discreto);
+}
+
+.campo-formulario input {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  font-size: 1rem;
+  transition: border-color var(--transicao), box-shadow var(--transicao);
+}
+
+.campo-formulario input::placeholder {
+  color: var(--cor-texto-apagado);
+}
+
+.campo-formulario input:hover {
+  border-color: var(--cor-borda-clara);
+}
+
+.campo-formulario input:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px var(--acento-suave);
+}
+
+/* Seletor de dias: os 7 dias em uma linha, atalhos de rotina e o resumo da seleção. */
+.seletor-dias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.seletor-dias legend {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+}
+
+.seletor-dias__semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.seletor-dias__dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px; /* alvo de toque confortável */
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto-discreto);
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color var(--transicao), background-color var(--transicao), color var(--transicao),
+    transform var(--transicao);
+}
+
+/* O checkbox cobre o botão inteiro, invisível: o clique em qualquer ponto o alterna. */
+.seletor-dias__dia input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.seletor-dias__dia:hover {
+  border-color: var(--cor-borda-clara);
+  color: var(--cor-texto);
+}
+
+.seletor-dias__dia:active {
+  transform: scale(0.96);
+}
+
+.seletor-dias__dia:has(input:checked) {
+  border-color: transparent;
+  background-image: var(--gradiente-acento);
+  color: #fff;
+  box-shadow: var(--sombra-acento);
+}
+
+.seletor-dias__dia:has(input:focus-visible) {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.seletor-dias__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seletor-dias__atalho {
+  padding: 6px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto-discreto);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color var(--transicao), background-color var(--transicao), color var(--transicao);
+}
+
+.seletor-dias__atalho:hover {
+  border-color: var(--cor-borda-clara);
+  color: var(--cor-texto);
+}
+
+.seletor-dias__atalho[aria-pressed="true"] {
+  border-color: rgba(255, 108, 60, 0.6);
+  background: var(--acento-suave);
+  color: var(--cor-texto);
+}
+
+.seletor-dias__resumo {
+  font-size: 0.84rem;
+  color: var(--cor-texto-discreto);
+}
+
+/* Seletor de exercícios: tipos de treino, exercícios do catálogo e escrita livre */
+.seletor-exercicios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.seletor-exercicios legend {
+  margin-bottom: var(--espaco-2);
+  padding: 0;
+}
+
+.seletor-exercicios legend .discreto {
+  font-weight: 500;
+}
+
+.seletor-exercicios__dica {
+  margin-top: calc(-1 * var(--espaco-2));
+  font-size: 0.84rem;
+  color: var(--cor-texto-discreto);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo);
+  color: var(--cor-texto-discreto);
+  font-size: 0.84rem;
+  font-weight: 600;
+  user-select: none;
+  transition: border-color var(--transicao), background-color var(--transicao), color var(--transicao),
+    transform var(--transicao);
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--cor-borda-clara);
+  color: var(--cor-texto);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: rgba(255, 108, 60, 0.6);
+  background: var(--acento-suave);
+  color: var(--cor-texto);
+}
+
+/* Tipo marcado: o mesmo destaque dos dias, porque é a escolha principal */
+.chip--tipo {
+  min-height: 40px;
+  font-size: 0.88rem;
+}
+
+.chip--tipo[aria-pressed="true"] {
+  border-color: transparent;
+  background-image: var(--gradiente-acento);
+  color: #fff;
+  box-shadow: var(--sombra-acento);
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.chip--sugestao {
+  border-style: dashed;
+}
+
+.grupo-exercicios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-medio);
+  background: var(--cor-superficie-alt);
+}
+
+.grupo-exercicios__titulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-discreto);
+}
+
+.campo-com-botao {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.campo-com-botao input {
+  flex: 1;
+  min-width: 0;
+}
+
+.campo-com-botao .btn {
+  flex-shrink: 0;
+}
+
+.chips--sugestoes {
+  margin-top: var(--espaco-1);
+}
+
+.selecionados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.selecionados__titulo {
+  font-size: 0.84rem;
+  color: var(--cor-texto-discreto);
+}
+
+.selecionados__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: selecionado;
+}
+
+.selecionado {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 44px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-fundo);
+  font-size: 0.9rem;
+  counter-increment: selecionado;
+}
+
+.selecionado::before {
+  content: counter(selecionado);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acento-suave);
+  color: var(--cor-primaria-2);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.selecionado > span:first-of-type {
+  flex: 1;
+}
+
+.selecionado__etiqueta {
+  padding-right: 8px;
+  font-size: 0.74rem;
+  color: var(--cor-texto-apagado);
+}
+
+.selecionado__remover {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cor-texto-discreto);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.selecionado__remover:hover {
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo);
+}
+
+.erro-formulario {
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 122, 122, 0.3);
+  border-radius: 12px;
+  background: var(--cor-perigo-fundo);
+  color: var(--cor-perigo);
+  font-size: 0.88rem;
+}
+
+.acoes-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.acoes-formulario .btn {
+  flex: 1;
+}
+
+/* ---------- Confirmação curta (toast) ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--espaco-5);
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--espaco-4));
+  padding: 11px 18px;
+  border: 1px solid rgba(74, 217, 145, 0.4);
+  border-radius: var(--raio-pilula);
+  background: rgba(30, 35, 44, 0.95);
+  color: var(--cor-sucesso);
+  font-size: 0.88rem;
+  font-weight: 650;
+  box-shadow: var(--sombra-flutuante);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  pointer-events: none; /* não bloqueia os botões que estiverem por baixo */
+  animation: aparecer 0.25s ease both;
+}
+
+.toast--erro {
+  border-color: rgba(255, 122, 122, 0.45);
+  color: var(--cor-perigo);
+}
+
+/* ---------- Responsivo ----------
+   Mobile first: o que está acima vale para o celular. A partir de 640px (tablet e
+   desktop), o conteúdo continua em uma coluna central, mas com mais respiro, e alguns
+   grupos passam a ficar lado a lado. */
+
+@media (min-width: 640px) {
+  .principal-app {
+    padding: 36px var(--espaco-5) 64px;
+  }
+
+  .titulo-pagina {
+    font-size: 2.2rem;
+  }
+
+  .cabecalho-pagina--com-acoes {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .acoes-cabecalho .btn {
+    flex: 0 0 auto;
+  }
+
+  .hoje {
+    padding: 26px 28px;
+  }
+
+  .hoje__nome {
+    font-size: 1.9rem;
+  }
+
+  .hoje__acao {
+    align-self: flex-start;
+  }
+
+  .indicador {
+    padding: var(--espaco-4) 18px;
+  }
+
+  .indicador__valor {
+    font-size: 1.75rem;
+  }
+
+  .dia {
+    grid-template-columns: 56px 1fr;
+    gap: 18px;
+  }
+
+  .dia__marcador {
+    width: 56px;
+    height: 58px;
+  }
+
+  .dia::before {
+    left: 27.5px;
+    top: 66px;
+  }
+
+  /* Treino e cardio lado a lado no mesmo dia. */
+  .dia__treino {
+    flex-direction: row;
+  }
+
+  .dia__treino .treino {
+    flex: 3 1 0;
+  }
+
+  .dia__treino .cardio-dia {
+    flex: 2 1 0;
+  }
+
+  .metas {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--espaco-6);
+  }
+
+  .legenda-metas {
+    grid-template-columns: 1fr;
+    max-width: 260px;
+  }
+
+  .wrapper-formulario,
+  .tela > .formulario {
+    padding: var(--espaco-5);
+  }
+
+  .acoes-formulario .btn {
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+}
+
+/* Sem mouse, os efeitos de passar o cursor não fazem sentido. */
+@media (hover: none) {
+  .treino:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

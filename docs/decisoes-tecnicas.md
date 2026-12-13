@@ -633,3 +633,107 @@ própria sequência. Os dados de exemplo foram renumerados (treinos 1 a 3, exerc
 As mensagens de 404 de série e sessão diziam "Série não encontrado." e "Sessão não
 encontrado.", porque eram montadas com um rótulo genérico. Agora cada mensagem é escrita
 por inteiro, com a concordância correta.
+
+---
+
+# Decisões técnicas — Etapa 08 (aplicação com framework front-end)
+
+Detalhamento completo em `docs/etapa-08.md`.
+
+## React com Vite
+
+A interface foi reescrita em React 19, compilada pelo Vite 8. O React foi escolhido pela
+presença no mercado e por um modelo pequeno (componentes de função e hooks), sem uma
+linguagem de template à parte. Angular foi descartado pelo tamanho, Vue seria igualmente
+adequado, e Preact com `htm` evitaria o build, mas com uma sintaxe pouco usada.
+
+Com isso, o projeto passa a ter build no front-end: `npm run build` gera
+`frontend/dist`, que o servidor Python serve. A API e o banco não mudaram.
+
+## Estado global com useReducer e Context, sem Redux
+
+Os treinos ficam em `TreinosContext`, com um reducer de 5 ações. É o único ponto que
+chama a API: os componentes usam `useTreinos()` e não importam `api.js`. Para o tamanho
+da aplicação, o próprio React basta; Redux ou Zustand acrescentariam dependência e
+conceitos sem ganho.
+
+## Navegação por estado, sem React Router
+
+A tela aberta é estado do `App`, como na versão anterior. Um roteador traria URLs e o
+botão "voltar" do navegador, mas também uma dependência. Fica registrado como limitação.
+
+## Ids e classes preservados na reescrita
+
+Os componentes mantêm os ids e as classes de que os testes dependem (`#titulo-treino`,
+`.treino`, `#corpo-tabela-series`...). Com isso, os 16 testes de interface anteriores
+passaram a valer como teste de regressão da reescrita, e depois também do redesenho.
+
+## Reaproveitamento dos módulos puros
+
+`calculos.js`, `validacao.js` e `api.js` vieram da Etapa 05 com `git mv`, mantendo o
+histórico. Os cálculos e as validações não mudaram, porque não dependiam do DOM. No
+`api.js`, só foram acrescentados o PUT, o DELETE e o tratamento do `204`.
+
+## Formulário reutilizável e formulário de treino único
+
+O fluxo de envio (validar, "Salvando...", sucesso, erro) ficou em um componente
+`Formulario`, usado pelos 6 formulários. Criar e editar treino usam o mesmo componente,
+que vem preenchido quando recebe um treino.
+
+## Atualização otimista no checkbox
+
+Em um componente controlado, o React devolve o checkbox ao valor do estado logo após o
+clique, então ele só apareceria marcado depois da resposta do servidor. A linha da tabela
+guarda uma marcação temporária, mostrada na hora e descartada quando a resposta chega: se
+o servidor aceitar, o estado já tem o valor novo; se recusar, a linha volta ao valor salvo.
+
+## Evidências só da jornada, com banco limpo
+
+`npm run evidencias` roda apenas o teste da jornada, sobre um banco recém-criado, para
+que as capturas não mostrem dados criados por outros testes.
+
+## Redesenho visual com a mesma paleta
+
+A interface foi redesenhada para ter aparência de produto: uma coluna central, destaque
+do dia e a semana em linha do tempo vertical, no lugar do
+cronograma horizontal, que obrigava a rolar para os lados no celular. O CSS foi reescrito
+do zero, mas sobre os mesmos tokens de cor. Ele usa uma escala de espaçamentos em
+múltiplos de 4 px e reserva o gradiente laranja para o que importa (hoje, ação principal,
+progresso).
+
+A fonte Inter entrou como dependência (`@fontsource-variable/inter`), empacotada pelo
+Vite, em vez de carregada de uma CDN. Assim a aplicação continua funcionando sem
+internet.
+
+Os indicadores da semana (treinos cadastrados, dias ativos, séries planejadas) chegaram a
+aparecer na tela inicial, mas foram removidos: repetiam o que a própria semana já mostra
+e tiravam o foco do essencial, que é o treino de hoje.
+
+## Seletor de dias com atalhos de rotina
+
+No cadastro de treino, os dias eram 7 caixas de marcação em chips, que quebravam em
+várias linhas e pediam um clique por dia. O `SeletorDias` mostra os 7 dias em uma
+linha, como botões grandes, e oferece atalhos para as rotinas mais comuns, que resolvem o
+caso típico em um toque. Um resumo em texto confirma a seleção. Os checkboxes nativos
+foram mantidos por baixo do visual, por acessibilidade, e o cursor passou a começar no
+campo do nome.
+
+## Catálogo de exercícios no cadastro de treino
+
+Para montar um treino, o usuário escrevia o nome de cada exercício, um por vez, na tela
+do treino. Agora o formulário de treino traz um catálogo de tipos de treino (grupos
+musculares) com os exercícios mais comuns de cada um. Um toque adiciona um exercício, e
+o que não estiver no catálogo pode ser escrito, com sugestões.
+
+- **Catálogo no cliente (`lib/catalogo.js`), não no banco:** é uma lista fixa de
+  sugestões, que não muda com o uso nem pertence a um usuário. Uma tabela e uma rota só
+  para ela trariam mais código sem ganho nesta etapa. Se o catálogo passar a ser
+  editável, ele vira um recurso da API.
+- **Criação atômica:** `POST /workouts` aceita `exercicios` (lista opcional de nomes).
+  Treino e exercícios são gravados na mesma transação; com chamadas separadas, uma falha
+  no meio deixaria um treino incompleto, e reenviar o formulário criaria um treino
+  duplicado.
+- **Edição sem mudar o significado do PUT:** o PUT continua substituindo só os dados do
+  treino. Os exercícios novos entram pelo sub-recurso já existente
+  (`POST /workouts/{id}/exercises`). Os exercícios que o treino já tem não saem pelo
+  formulário, porque isso apagaria as séries registradas.

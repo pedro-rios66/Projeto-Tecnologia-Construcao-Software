@@ -153,12 +153,18 @@ def obter_treino(id_treino):
 
 
 def criar_treino(dados):
+    # Treino, dias e exercícios iniciais na mesma transação: ou tudo é gravado, ou nada.
     with transacao() as conexao:
         cursor = conexao.execute(
             "INSERT INTO treinos (nome, descricao) VALUES (?, ?)", (dados["nome"], dados["descricao"])
         )
-        _gravar_dias(conexao, cursor.lastrowid, dados["dias"])
-        return _carregar_treino(conexao, cursor.lastrowid)
+        id_treino = cursor.lastrowid
+        _gravar_dias(conexao, id_treino, dados["dias"])
+        conexao.executemany(
+            "INSERT INTO exercicios (treino_id, nome) VALUES (?, ?)",
+            [(id_treino, nome) for nome in dados.get("exercicios", [])],
+        )
+        return _carregar_treino(conexao, id_treino)
 
 
 def atualizar_treino(id_treino, dados):

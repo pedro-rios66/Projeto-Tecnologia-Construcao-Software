@@ -1,6 +1,6 @@
-// Testes de ponta a ponta da interface do GymLog: exercita a aplicação pelo navegador e
-// captura as evidências da Etapa 05. Os testes da API ficam em tests/api-check.js.
-// Execução: npm test
+// Testes de ponta a ponta da interface em React: exercitam a aplicação pelo navegador,
+// contra a API real, e capturam as evidências da Etapa 08 (npm run evidencias).
+// Os testes da API ficam em tests/api-check.js. Execução: npm test (compila a interface antes).
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -9,7 +9,7 @@ const { after, before, test } = require("node:test");
 const { chromium } = require("playwright");
 const { RAIZ, iniciarServidor } = require("./servidor-de-teste");
 
-const EVIDENCIAS = path.join(RAIZ, "docs", "evidencias", "etapa-05");
+const EVIDENCIAS = path.join(RAIZ, "docs", "evidencias", "etapa-08");
 let servidor;
 let navegador;
 let URL_BASE;
@@ -96,26 +96,32 @@ const abrirCartaoTreino = async (pagina, nome) => {
 
 /* --- Arquivos estáticos --- */
 
-test("arquivos estáticos são servidos com o tipo MIME correto", async () => {
-  const esperados = {
-    "/": "text/html",
-    "/css/style.css": "text/css",
-    "/js/main.js": "text/javascript",
-    "/js/api.js": "text/javascript",
-    "/js/state.js": "text/javascript",
-    "/js/ui.js": "text/javascript",
-    "/js/validation.js": "text/javascript",
-    "/js/calculations.js": "text/javascript",
-  };
-  for (const [caminho, tipo] of Object.entries(esperados)) {
+test("a interface compilada é servida com o tipo MIME correto", async () => {
+  const pagina = await fetch(URL_BASE);
+  assert.ok(pagina.headers.get("content-type").startsWith("text/html"));
+  const html = await pagina.text();
+
+  // O Vite gera os arquivos com um código no nome (index-AbC123.js), que muda a cada build.
+  const esperados = [
+    [html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1], "text/javascript"],
+    [html.match(/href="(\/assets\/[^"]+\.css)"/)?.[1], "text/css"],
+  ];
+  for (const [caminho, tipo] of esperados) {
+    assert.ok(caminho, `o index.html deveria referenciar um arquivo ${tipo}`);
     const resposta = await fetch(URL_BASE + caminho);
     assert.equal(resposta.status, 200, caminho);
     assert.ok(resposta.headers.get("content-type").startsWith(tipo), caminho);
   }
-  assert.equal((await fetch(`${URL_BASE}/server/db.json`)).status, 404, "db.json não é público");
+  assert.equal((await fetch(`${URL_BASE}/server/server.py`)).status, 404, "o código do servidor não é público");
 });
 
 /* --- Consulta --- */
+
+// Botão de opção (tipo de treino, exercício do catálogo ou sugestão) pelo texto exato.
+const clicarChip = (pagina, texto) => pagina.locator(".chip", { hasText: new RegExp(`^(\\+ )?${texto}$`) }).click();
+
+const nomesDosExercicios = (pagina) =>
+  pagina.locator("#lista-exercicios .cartao__titulo").allTextContents();
 
 testarPagina("consulta inicial mostra carregamento e depois os treinos", async (pagina) => {
   const soltar = await atrasarRota(pagina, "**/api/workouts", "GET");
@@ -124,7 +130,6 @@ testarPagina("consulta inicial mostra carregamento e depois os treinos", async (
   const lista = pagina.locator("#lista-treinos");
   await pagina.getByText("Carregando treinos...").waitFor();
   assert.equal(await lista.getAttribute("aria-busy"), "true");
-  await capturar(pagina, "01-carregando-treinos.png");
 
   soltar();
   await pagina.locator(".treino", { hasText: "Treino A" }).first().waitFor();
@@ -132,7 +137,6 @@ testarPagina("consulta inicial mostra carregamento e depois os treinos", async (
   assert.equal(await pagina.locator(".carregando").count(), 0);
   assert.equal(await pagina.locator(".dia").count(), 7);
   assert.ok(await pagina.locator(".treino", { hasText: "Treino C" }).count());
-  await capturar(pagina, "02-treinos-carregados.png");
 });
 
 testarPagina("abrir um treino mostra carregamento e as métricas", async (pagina) => {
@@ -166,7 +170,6 @@ testarPagina("erro 500 na consulta oferece Tentar novamente", async (pagina) => 
 
   await pagina.getByRole("alert").getByText("Erro interno do servidor.").waitFor();
   assert.equal(await pagina.locator("#lista-treinos").getAttribute("aria-busy"), "false");
-  await capturar(pagina, "06-erro-servidor-500.png");
 
   await pagina.unroute("**/api/workouts");
   await pagina.getByRole("button", { name: "Tentar novamente" }).click();
@@ -178,7 +181,6 @@ testarPagina("falha de rede mostra mensagem amigável e permite tentar de novo",
   await pagina.goto(URL_BASE);
 
   await pagina.getByText("Não foi possível conectar ao servidor. Verifique se ele está em execução.").waitFor();
-  await capturar(pagina, "07-erro-conexao-tentar-novamente.png");
 
   await pagina.unroute("**/api/workouts");
   await pagina.getByRole("button", { name: "Tentar novamente" }).click();
@@ -226,7 +228,6 @@ testarPagina("validação no cliente bloqueia o envio", async (pagina) => {
   await pagina.locator("#btn-novo-treino").click();
   await pagina.getByRole("button", { name: "Criar treino" }).click();
   await pagina.locator("#erro-novo-treino", { hasText: "O nome do treino não pode estar vazio." }).waitFor();
-  await capturar(pagina, "05-erro-validacao-cliente.png");
 
   await pagina.locator("#input-nome-treino").fill("Sem dias");
   await pagina.locator('input[name="dia"]:checked').uncheck();
@@ -252,14 +253,11 @@ testarPagina("criar treino, exercício e série com sucesso", async (pagina) => 
   await pagina.getByRole("button", { name: "Salvando..." }).waitFor();
   assert.equal(await botao.isDisabled(), true);
   await pagina.locator("#input-nome-treino").press("Enter");
-  await capturar(pagina, "03-salvando-treino.png");
   soltar();
 
   await pagina.locator("#titulo-treino", { hasText: "Treino Etapa 05" }).waitFor();
   await confirmarToast(pagina, "Treino criado.");
   assert.equal(envios, 1);
-  assert.equal(await botao.textContent(), "Criar treino");
-  await capturar(pagina, "04-treino-criado-sucesso.png");
 
   // Treino novo: sem exercícios e sem painel de métricas.
   await pagina.getByText("Nenhum exercício adicionado ainda.").waitFor();
@@ -414,3 +412,151 @@ testarPagina("cancelar e voltar retornam à lista", async (pagina) => {
   await pagina.locator(".treino").first().waitFor();
   assert.equal(await pagina.locator("#tela-treino").isVisible(), false);
 });
+
+/* --- Jornada completa (Etapa 08) --- */
+
+testarPagina("jornada: consultar → visualizar → criar → editar → excluir", async (pagina) => {
+  pagina.on("dialog", (dialogo) => dialogo.accept());
+
+  // Consultar
+  await pagina.goto(URL_BASE);
+  await pagina.locator(".treino", { hasText: "Treino A" }).first().waitFor();
+  await capturar(pagina, "01-consultar.png");
+
+  // Visualizar
+  await pagina.locator(".treino", { hasText: "Treino B" }).first().click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino B" }).waitFor();
+  assert.equal(await pagina.locator("#metrica-exercicios").textContent(), "3");
+  await capturar(pagina, "02-visualizar.png");
+
+  // Criar
+  await pagina.locator("#btn-voltar-treinos").click();
+  await pagina.locator("#btn-novo-treino").click();
+  await pagina.locator("#input-nome-treino").fill("Treino Jornada");
+  // Exercícios escolhidos no catálogo, sem digitar; a descrição acompanha os tipos.
+  await clicarChip(pagina, "Peito");
+  await clicarChip(pagina, "Tríceps");
+  await clicarChip(pagina, "Supino Reto");
+  await clicarChip(pagina, "Tríceps Corda");
+  assert.equal(await pagina.locator("#input-descricao-treino").inputValue(), "Peito + Tríceps");
+  await capturar(pagina, "03-criar.png");
+  await pagina.locator('#form-novo-treino [type="submit"]').click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino Jornada" }).waitFor();
+  await confirmarToast(pagina, "Treino criado.");
+  assert.deepEqual(await nomesDosExercicios(pagina), ["Supino Reto", "Tríceps Corda"]);
+
+  // Editar: o formulário abre preenchido com os dados atuais
+  await pagina.locator("#btn-editar-treino").click();
+  assert.equal(await pagina.locator("#input-nome-treino").inputValue(), "Treino Jornada");
+  assert.equal(await pagina.locator("#input-descricao-treino").inputValue(), "Peito + Tríceps");
+  await pagina.locator("#input-nome-treino").fill("Treino Jornada Editado");
+  await pagina.locator("#input-descricao-treino").fill("Editado na jornada");
+  await pagina.locator('input[name="dia"]').nth(6).check();
+  await clicarChip(pagina, "Crucifixo"); // os tipos do treino já vêm abertos
+  await pagina.locator("#toast").waitFor({ state: "hidden" }); // a captura sem o aviso anterior
+  await capturar(pagina, "04-editar.png");
+
+  // A validação também vale na edição
+  await pagina.locator("#input-nome-treino").fill("");
+  await pagina.locator('#form-editar-treino [type="submit"]').click();
+  await pagina.locator("#erro-editar-treino", { hasText: "O nome do treino não pode estar vazio." }).waitFor();
+  await pagina.locator("#input-nome-treino").fill("Treino Jornada Editado");
+  await pagina.locator('#form-editar-treino [type="submit"]').click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino Jornada Editado" }).waitFor();
+  await confirmarToast(pagina, "Treino atualizado.");
+  assert.equal(await pagina.locator("#descricao-treino").textContent(), "Editado na jornada");
+  assert.ok((await pagina.locator("#dia-treino").textContent()).includes("Domingo"));
+  assert.deepEqual(await nomesDosExercicios(pagina), ["Supino Reto", "Tríceps Corda", "Crucifixo"]);
+
+  // A lista reflete a edição, sem recarregar a página
+  await pagina.locator("#btn-voltar-treinos").click();
+  await pagina.locator(".treino", { hasText: "Treino Jornada Editado" }).first().waitFor();
+
+  // Excluir
+  await pagina.locator(".treino", { hasText: "Treino Jornada Editado" }).first().click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino Jornada Editado" }).waitFor();
+  await pagina.locator("#btn-excluir-treino").click();
+  await confirmarToast(pagina, "Treino excluído.");
+  await pagina.locator("#tela-treinos").waitFor();
+  await pagina.locator(".treino", { hasText: "Treino A" }).first().waitFor();
+  assert.equal(await pagina.locator(".treino", { hasText: "Treino Jornada" }).count(), 0);
+  await capturar(pagina, "05-excluir.png");
+
+  // A exclusão chegou ao servidor
+  const resposta = await fetch(`${URL_BASE}/api/workouts`);
+  assert.ok(!(await resposta.json()).some((t) => t.nome.startsWith("Treino Jornada")));
+});
+
+testarPagina("seletor de exercícios: catálogo, escrita livre e edição", async (pagina) => {
+  await pagina.goto(URL_BASE);
+  await pagina.locator("#btn-novo-treino").click();
+  await pagina.locator("#input-nome-treino").fill("Treino Catálogo");
+
+  // Tipo marcado mostra os exercícios dele; tocar de novo desmarca o exercício
+  await clicarChip(pagina, "Costas");
+  await clicarChip(pagina, "Remada Baixa");
+  await clicarChip(pagina, "Puxada Frontal");
+  await clicarChip(pagina, "Remada Baixa");
+  assert.equal(await pagina.locator(".chip", { hasText: "Remada Baixa" }).getAttribute("aria-pressed"), "false");
+
+  // Escrita livre: sugestão sem diferenciar acento, e Enter adiciona sem enviar o formulário
+  const campo = pagina.locator("#input-exercicio-personalizado");
+  await campo.fill("rosca mar");
+  await clicarChip(pagina, "Rosca Martelo");
+  assert.equal(await campo.inputValue(), "");
+  await campo.fill("triceps corda"); // igual a um do catálogo: usa a grafia dele
+  await campo.press("Enter");
+  await campo.fill("Pullover com Halter");
+  await campo.press("Enter");
+  await pagina.locator("#tela-novo-treino").waitFor(); // o Enter não enviou o formulário
+
+  // Tirar um da lista de escolhidos
+  await pagina.locator('[aria-label="Tirar Rosca Martelo"]').click();
+  assert.deepEqual(
+    await pagina.locator("#lista-exercicios-escolhidos li > span:first-child").allTextContents(),
+    ["Puxada Frontal", "Tríceps Corda", "Pullover com Halter"]
+  );
+
+  await pagina.locator('#form-novo-treino [type="submit"]').click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino Catálogo" }).waitFor();
+  assert.deepEqual(await nomesDosExercicios(pagina), ["Puxada Frontal", "Tríceps Corda", "Pullover com Halter"]);
+  assert.equal(await pagina.locator("#descricao-treino").textContent(), "Costas");
+
+  // Na edição, os exercícios do treino aparecem marcados e travados (sair apagaria as séries)
+  await pagina.locator("#btn-editar-treino").click();
+  const existente = pagina.locator(".chip", { hasText: "Puxada Frontal" });
+  assert.equal(await existente.getAttribute("aria-pressed"), "true");
+  assert.equal(await existente.isDisabled(), true);
+  assert.equal(await pagina.locator(".selecionado--existente").count(), 3);
+});
+
+testarPagina("editar treino com erro do servidor mantém o formulário preenchido", async (pagina) => {
+  await abrirCartaoTreino(pagina, "Treino C");
+  await pagina.locator("#btn-editar-treino").click();
+  await pagina.locator("#input-nome-treino").fill("Nome que não será salvo");
+
+  await pagina.route("**/api/workouts/*", (rota) =>
+    rota.request().method() === "PUT" ? responderErro500(rota) : rota.continue());
+  const botao = pagina.locator('#form-editar-treino [type="submit"]');
+  await botao.click();
+
+  await pagina.locator("#erro-editar-treino", { hasText: "Erro interno do servidor." }).waitFor();
+  assert.equal(await pagina.locator("#input-nome-treino").inputValue(), "Nome que não será salvo");
+  assert.equal(await botao.textContent(), "Salvar alterações");
+
+  // Cancelar volta ao treino com os dados salvos
+  await pagina.locator("#btn-cancelar-editar-treino").click();
+  await pagina.locator("#titulo-treino", { hasText: "Treino C" }).waitFor();
+}, { falhasEsperadas: true });
+
+testarPagina("erro ao excluir treino mantém o treino na tela", async (pagina) => {
+  pagina.on("dialog", (dialogo) => dialogo.accept());
+  await abrirCartaoTreino(pagina, "Treino C");
+  await pagina.route("**/api/workouts/*", (rota) =>
+    rota.request().method() === "DELETE" ? responderErro500(rota) : rota.continue());
+
+  await pagina.locator("#btn-excluir-treino").click();
+  await confirmarToast(pagina, "Erro interno do servidor.");
+  await pagina.locator("#titulo-treino", { hasText: "Treino C" }).waitFor();
+  assert.equal(await pagina.locator("#btn-excluir-treino").isEnabled(), true);
+}, { falhasEsperadas: true });

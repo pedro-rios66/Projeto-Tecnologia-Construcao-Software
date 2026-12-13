@@ -60,9 +60,37 @@ export function textoDasMetas(cardio) {
 export const treinosDoDia = (treinos, indiceDia) =>
   treinos.filter((treino) => treino.dias.includes(indiceDia));
 
+// "segunda, quarta e sexta", para o resumo do seletor de dias.
+export const descreverDias = (dias) =>
+  new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" })
+    .format([...dias].sort((a, b) => a - b).map((indice) => DIAS_SEMANA[indice].toLowerCase()));
+
 // "Segunda · Sexta", para exibir os dias de um treino.
 export const nomesDosDias = (treino) =>
   treino.dias.map((indice) => DIAS_SEMANA[indice]).join(" · ");
 
 // Date.getDay() usa 0 = domingo; DIAS_SEMANA começa na segunda, daí o deslocamento.
-export const diaSemanaDeHoje = () => (new Date().getDay() + 6) % 7;
+export const diaSemanaDeHoje = (data = new Date()) => (data.getDay() + 6) % 7;
+
+// Datas de segunda a domingo da semana de "hoje" (índice 0 = segunda).
+export function datasDaSemana(hoje = new Date()) {
+  const indiceDeHoje = diaSemanaDeHoje(hoje);
+  return DIAS_SEMANA.map((_, indice) => {
+    const data = new Date(hoje);
+    data.setDate(hoje.getDate() - indiceDeHoje + indice);
+    return data;
+  });
+}
+
+// "Sábado, 12 de dezembro"
+export function dataPorExtenso(data = new Date()) {
+  const texto = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(data);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// Primeiro treino depois do dia informado, dando a volta na semana; null se não houver.
+export function proximoTreino(treinos, indiceDoDia) {
+  const dia = Array.from({ length: 7 }, (_, passo) => (indiceDoDia + passo + 1) % 7)
+    .find((indice) => treinosDoDia(treinos, indice).length > 0);
+  return dia === undefined ? null : { treino: treinosDoDia(treinos, dia)[0], dia };
+}

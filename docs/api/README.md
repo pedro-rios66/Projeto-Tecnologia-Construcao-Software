@@ -170,6 +170,14 @@ Location: /api/workouts/4
 {"id": 4, "nome": "Treino D", "descricao": "Ombros + Abdômen", "dias": [2, 5], "exercicios": [], "cardio": null}
 ```
 
+O corpo aceita também `exercicios`, uma lista opcional de nomes (até 50), gravados junto
+com o treino na mesma transação. Nomes repetidos são ignorados, e um nome vazio recusa o
+treino inteiro com 400:
+
+```json
+{"nome": "Treino E", "dias": [0], "exercicios": ["Supino Reto", "Crucifixo"]}
+```
+
 ### Consultar treino
 
 `GET /workouts/{id}`
@@ -183,6 +191,14 @@ HTTP/1.0 200 OK
 Content-Type: application/json; charset=utf-8
 
 {"id": 4, "nome": "Treino D", "descricao": "Ombros + Abdômen", "dias": [2, 5], "exercicios": [], "cardio": null}
+```
+
+O corpo aceita também `exercicios`, uma lista opcional de nomes (até 50), gravados junto
+com o treino na mesma transação. Nomes repetidos são ignorados, e um nome vazio recusa o
+treino inteiro com 400:
+
+```json
+{"nome": "Treino E", "dias": [0], "exercicios": ["Supino Reto", "Crucifixo"]}
 ```
 
 ### Alterar treino

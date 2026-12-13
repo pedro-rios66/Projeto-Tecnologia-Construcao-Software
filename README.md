@@ -6,7 +6,7 @@ O **GymLog** é uma aplicação Web voltada para praticantes de musculação que
 
 Este repositório faz parte da disciplina **Tecnologia de Construção de Software I — Projeto Integrador** e é desenvolvido de forma **incremental** ao longo do semestre, sempre sobre o mesmo repositório Git. Cada etapa da disciplina corresponde a uma versão identificável do projeto, marcada por uma tag Git.
 
-O front-end é construído com **HTML, CSS e JavaScript puro**, sem frameworks nem bibliotecas. Os dados ficam em um **banco de dados SQLite**, acessado por um **servidor em Python** feito só com a biblioteca padrão, que expõe uma **API REST** em JSON. A interface usa essa API, que também pode ser testada no Postman, no Insomnia ou com curl.
+A interface é construída em **React**, compilada com o **Vite**. Os dados ficam em um **banco de dados SQLite**, acessado por um **servidor em Python** feito só com a biblioteca padrão, que expõe uma **API REST** em JSON. A interface usa essa API, que também pode ser testada no Postman, no Insomnia ou com curl.
 
 ---
 
@@ -47,8 +47,10 @@ As funcionalidades abaixo compõem o **escopo inicial planejado**. Elas são imp
 ### Gerenciamento de treinos
 
 - criar treino, com nome, descrição e um ou mais dias da semana;
-- visualizar os treinos como um **cronograma semanal**, com um cartão por dia,
-  destaque para o dia corrente e indicação de descanso nos dias livres;
+- tela inicial com o **treino de hoje** em destaque (ou o próximo, em dia de descanso)
+  e a **semana em linha do tempo vertical**, com indicação de descanso nos dias livres;
+- editar o nome, a descrição e os dias de um treino;
+- excluir um treino, com tudo o que pertence a ele;
 - adicionar exercícios ao treino;
 - remover exercícios do treino.
 
@@ -95,8 +97,8 @@ Calculadas a partir dos registros existentes, sem novos campos no modelo de dado
 
 ### Interatividade e validação
 
-Toda a interface reage a eventos do usuário e é redesenhada dinamicamente com
-JavaScript puro, sem depender de recarregar a página:
+Toda a interface reage a eventos do usuário e é redesenhada pelo React a partir do
+estado, sem recarregar a página:
 
 - validação de formulários com mensagens de erro específicas para cada campo
   (nome do treino, dias da semana, nome do exercício, peso e repetições da
@@ -143,18 +145,19 @@ Versão atual do projeto:
 
 | Tecnologia | Uso no projeto |
 |---|---|
-| HTML5 | estrutura da interface |
-| CSS3 | estilização e layout responsivo (mobile first) |
-| JavaScript (ES6+) com ES Modules | lógica da aplicação, dividida em módulos |
-| Fetch API, Promises e `async`/`await` | comunicação assíncrona com o servidor |
-| `<template>` HTML | marcação dos elementos repetidos, clonada pelo JS (sem HTML em strings) |
-| SVG inline | ícones (`<symbol>` + `<use>`), sem imagens externas nem biblioteca |
+| React 19 | interface em componentes, com estado em `useState`, `useReducer` e Context |
+| Vite 8 | compilação do JSX, build de produção e servidor de desenvolvimento |
+| CSS3 | estilização e layout responsivo (mobile first), sobre tokens de cor |
+| Inter (`@fontsource-variable/inter`) | fonte da interface, empacotada pelo Vite (sem CDN) |
+| Fetch API, Promises e `async`/`await` | comunicação com a API |
+| SVG inline | ícones desenhados por um componente, sem imagens externas nem biblioteca |
 | Python 3.10+ (biblioteca padrão) | servidor e API REST (`server/`) |
 | SQLite (módulo `sqlite3` do Python) | banco de dados relacional (`server/gymlog.db`) |
-| Node.js e Playwright | apenas os testes automatizados; a aplicação não depende deles |
+| Node.js | build da interface (`npm run build`) e testes automatizados |
+| Playwright | testes da interface pelo navegador |
 | Git / GitHub | versionamento e hospedagem do repositório |
 
-O front-end não tem framework, biblioteca externa nem etapa de build.
+As dependências da aplicação são `react`, `react-dom` e a fonte Inter. O servidor e o banco continuam sem dependências externas.
 
 ### Tecnologias consideradas para evolução futura
 
@@ -163,7 +166,7 @@ Os itens abaixo **não estão implementados** e são listados apenas como possib
 - framework web no servidor;
 - autenticação, paginação e versionamento da API;
 - banco de dados com servidor (por exemplo, PostgreSQL), se houver vários usuários;
-- React ou outra biblioteca de interface;
+- rotas na URL (por exemplo, React Router) e TypeScript na interface;
 
 A adoção de qualquer uma dessas tecnologias será justificada em `docs/decisoes-tecnicas.md` no momento em que ocorrer.
 
@@ -174,14 +177,14 @@ A adoção de qualquer uma dessas tecnologias será justificada em `docs/decisoe
 ```
 .
 ├── README.md
-├── package.json              # só para os testes (Playwright)
+├── package.json              # dependências e scripts (React, Vite, Playwright)
 ├── docs/
 │   ├── api/
 │   │   ├── README.md         # referência dos endpoints
 │   │   ├── gymlog.postman_collection.json
 │   │   └── exemplos/         # corpos JSON usados nos exemplos de curl
 │   ├── decisoes-tecnicas.md
-│   ├── etapa-03.md … etapa-06.md
+│   ├── etapa-03.md … etapa-08.md
 │   └── evidencias/
 ├── server/
 │   ├── server.py             # HTTP: arquivos estáticos, corpo, erros e respostas
@@ -193,32 +196,35 @@ A adoção de qualquer uma dessas tecnologias será justificada em `docs/decisoe
 │   ├── dados_exemplo.sql     # treinos de exemplo
 │   ├── erros.py              # erro padrão da API
 │   └── gymlog.db             # banco de dados (criado ao iniciar; não versionado)
-├── src/
+├── frontend/                 # interface em React
 │   ├── index.html
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       ├── main.js           # ponto de entrada e registro dos eventos
-│       ├── state.js          # estado da interface
+│   ├── dist/                 # build de produção (gerado; não versionado)
+│   └── src/
+│       ├── main.jsx          # monta o React e os providers
+│       ├── App.jsx           # navegação entre as telas
 │       ├── api.js            # todas as chamadas fetch
-│       ├── validation.js     # validações (funções puras)
-│       ├── calculations.js   # cálculos (funções puras)
-│       └── ui.js             # renderização e estados da interface
+│       ├── estilos.css
+│       ├── estado/           # estado global: treinos e toast (Context)
+│       ├── hooks/            # useAcao
+│       ├── componentes/      # componentes reutilizáveis
+│       ├── telas/            # uma tela por arquivo
+│       └── lib/              # cálculos e validações (funções puras)
+├── vite.config.mjs           # configuração do Vite
 └── tests/
     ├── api-check.js          # testes da API e da coleção do Postman
     ├── banco-check.js        # roda os testes do repositório no npm test
     ├── test_repositorio.py   # testes do repositório e do banco (unittest)
-    ├── manual-check.js       # testes da interface e evidências da Etapa 05
+    ├── manual-check.js       # testes da interface em React e evidências da Etapa 08
     └── servidor-de-teste.js  # sobe o servidor com dados temporários
 ```
 
-As responsabilidades e dependências de cada módulo estão na seção 4 de `docs/etapa-05.md`.
+A árvore de componentes e a organização do estado estão em `docs/etapa-08.md`; as camadas do servidor, em `docs/etapa-07.md`.
 
 ---
 
 ## Como executar
 
-**Pré-requisitos:** Python 3.10 ou superior e um navegador atual. A aplicação não tem nada a instalar.
+**Pré-requisitos:** Python 3.10 ou superior, Node.js 20.19 ou superior e um navegador atual.
 
 **1. Clonar o repositório**
 
@@ -227,17 +233,19 @@ git clone https://github.com/pedro-rios66/Projeto-Tecnologia-Construcao-Software
 cd Projeto-Tecnologia-Construcao-Software
 ```
 
-**2. Iniciar o servidor**
+**2. Compilar a interface e iniciar o servidor**
 
 ```bash
+npm install               # só na primeira vez
+npm run build             # compila a interface em React para frontend/dist
 python server/server.py   # no Windows, também: py server/server.py
 ```
+
+Para desenvolver com recarga automática, rode `python server/server.py` em um terminal e `npm run dev` em outro, e acesse `http://localhost:5173`.
 
 O banco `server/gymlog.db` é criado automaticamente na primeira execução, com os dados de exemplo. Para recriá-lo do zero: `python server/banco.py --recriar` (apaga os dados).
 
 **3. Acessar** `http://localhost:3000` (interface) ou `http://localhost:3000/api/workouts` (API)
-
-Abrir o `index.html` diretamente não funciona mais: módulos ES e `fetch` exigem um servidor HTTP.
 
 | Variável de ambiente | Padrão | Função |
 |---|---|---|
@@ -247,12 +255,11 @@ Abrir o `index.html` diretamente não funciona mais: módulos ES e `fetch` exige
 
 **4. Testar a API** no Postman ou no Insomnia, importando `docs/api/gymlog.postman_collection.json`, ou com os comandos curl de [`docs/api/README.md`](docs/api/README.md).
 
-**5. Rodar os testes automatizados** (exige Node.js)
+**5. Rodar os testes automatizados**
 
 ```bash
-npm install
-npm test               # banco, API e interface
-npm run evidencias     # regrava as capturas da Etapa 05
+npm test               # compila a interface e testa banco, API e interface
+npm run evidencias     # regrava as capturas da jornada (Etapa 08)
 ```
 
 **6. Consultar uma etapa específica**
@@ -303,7 +310,8 @@ Planejamento inicial:
 | Etapa 05 | modularização e comunicação assíncrona |
 | Etapa 06 | API REST da aplicação |
 | Etapa 07 | persistência com banco de dados |
-| Etapa 08+ | evolução e métricas |
+| Etapa 08 | interface com framework front-end (React) |
+| Etapa 09+ | evolução e métricas |
 | Etapa 10 | aplicação consolidada |
 | Final | versão final |
 
@@ -360,6 +368,7 @@ A documentação complementar fica na pasta `docs/`:
 | `docs/etapa-05.md` | modularização e comunicação assíncrona |
 | `docs/etapa-06.md` | API REST da aplicação |
 | `docs/etapa-07.md` | banco de dados: modelo, entidades, relacionamentos e CRUD |
+| `docs/etapa-08.md` | interface em React: componentes, estado e jornada completa |
 | `docs/api/README.md` | referência dos endpoints da API |
 | `docs/evidencias/` | capturas de tela de cada etapa |
 
@@ -379,7 +388,6 @@ Essas limitações fazem parte do escopo atual, e não são falhas de implementa
 
 ## Próximos passos
 
-- usar na interface a edição e a exclusão de treino, que a API já oferece;
 - construir a visualização do histórico;
 - avaliar a apresentação da evolução por exercício;
 - manter `docs/decisoes-tecnicas.md` e este README atualizados a cada etapa.
